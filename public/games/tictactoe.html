@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #f4f6f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .wrap { width: 100%; max-width: 360px; padding: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    .bar { width: 100%; display: flex; justify-content: space-between; gap: 8px; }
+    .modes { display: flex; gap: 6px; }
+    button {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active, button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .scores { display: flex; gap: 20px; font-size: 14px; color: #475569; font-variant-numeric: tabular-nums; }
+    .scores strong { color: #0f172a; }
+    .status { font-size: 16px; font-weight: 700; min-height: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 300px;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 46px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cell:hover:not(:disabled) { background: #f1f5f9; }
+    .cell.x { color: #2563eb; }
+    .cell.o { color: #dc2626; }
+    .cell.win { background: #dbeafe; border-color: #2563eb; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <div class="modes">
+        <button id="m1" class="active">vs Computer</button>
+        <button id="m2">2 Players</button>
+      </div>
+      <button class="primary" id="reset">Reset</button>
+    </div>
+    <div class="scores">
+      <span>X Wins: <strong id="sx">0</strong></span>
+      <span>Draws: <strong id="sd">0</strong></span>
+      <span>O Wins: <strong id="so">0</strong></span>
+    </div>
+    <div class="status" id="status">X's turn</div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <script>
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const gridEl = document.getElementById('grid');
+    const statusEl = document.getElementById('status');
+    const sx = document.getElementById('sx'), so = document.getElementById('so'), sd = document.getElementById('sd');
+    const m1 = document.getElementById('m1'), m2 = document.getElementById('m2');
+    let board, turn, over, vsBot = true, winLine = [], scores = { X: 0, O: 0, D: 0 };
+
+    function init() {
+      board = Array(9).fill('');
+      turn = 'X'; over = false; winLine = [];
+      statusEl.textContent = "X's turn";
+      render();
+    }
+
+    function checkWin(b) {
+      for (const line of WINS) {
+        const [a, c, d] = line;
+        if (b[a] && b[a] === b[c] && b[a] === b[d]) return { winner: b[a], line };
+      }
+      return null;
+    }
+
+    function play(idx) {
+      if (over || board[idx]) return;
+      board[idx] = turn;
+      const res = checkWin(board);
+      if (res) {
+        over = true; winLine = res.line;
+        scores[res.winner]++; updateScores();
+        statusEl.textContent = `${res.winner} wins!`;
+        render(); return;
+      }
+      if (board.every(Boolean)) {
+        over = true; scores.D++; updateScores();
+        statusEl.textContent = 'Draw!';
+        render(); return;
+      }
+      turn = turn === 'X' ? 'O' : 'X';
+      statusEl.textContent = `${turn}'s turn`;
+      render();
+      if (vsBot && turn === 'O' && !over) {
+        setTimeout(() => {
+          const empty = board.map((v, i) => v === '' ? i : -1).filter(i => i >= 0);
+          let pick = empty[Math.floor(Math.random() * empty.length)];
+          // Win if possible
+          for (const i of empty) {
+            board[i] = 'O'; if (checkWin(board)) { board[i] = ''; pick = i; break; } board[i] = '';
+          }
+          // Block X if needed
+          if (board[pick] === '') {
+            for (const i of empty) {
+              board[i] = 'X'; if (checkWin(board)) { board[i] = ''; pick = i; break; } board[i] = '';
+            }
+          }
+          if (empty.includes(4) && Math.random() < 0.7 && board.filter(Boolean).length === 1) pick = 4;
+          play(pick);
+        }, 320);
+      }
+    }
+
+    function updateScores() {
+      sx.textContent = scores.X; so.textContent = scores.O; sd.textContent = scores.D;
+    }
+
+    function render() {
+      gridEl.innerHTML = '';
+      board.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'cell';
+        if (val === 'X') btn.classList.add('x');
+        if (val === 'O') btn.classList.add('o');
+        if (winLine.includes(idx)) btn.classList.add('win');
+        btn.textContent = val;
+        btn.disabled = over || Boolean(val);
+        btn.addEventListener('click', () => {
+          if (vsBot && turn === 'O') return;
+          play(idx);
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    m1.addEventListener('click', () => { vsBot = true; m1.classList.add('active'); m2.classList.remove('active'); init(); });
+    m2.addEventListener('click', () => { vsBot = false; m2.classList.add('active'); m1.classList.remove('active'); init(); });
+    document.getElementById('reset').addEventListener('click', init);
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paddle Pong</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #0a1628;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .wrap { width: 100%; max-width: 680px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modes { display: flex; gap: 6px; }
+    button {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.active, button.primary { background: #2563eb; border-color: #2563eb; }
+    .stage {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #1e3a5f;
+      background: #0f203a;
+    }
+    canvas { width: 100%; display: block; height: auto; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(10, 22, 40, 0.8);
+      text-align: center;
+    }
+    .overlay.hidden { display: none; }
+    .overlay h1 { font-size: 26px; }
+    .overlay p { color: #cbd5e1; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="modes">
+        <button id="m1" class="active">1 Player</button>
+        <button id="m2">2 Players</button>
+      </div>
+      <span id="hint">Move: W / S · First to 7 wins</span>
+      <button id="restart">Restart</button>
+    </div>
+    <div class="stage">
+      <canvas id="c" width="640" height="380"></canvas>
+      <div class="overlay" id="overlay">
+        <h1 id="ov-title">Paddle Pong</h1>
+        <p id="ov-text">Deflect the ball past your opponent. First to 7 points wins.</p>
+        <button class="primary" id="start-btn">Start Match</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ov-title');
+    const ovText = document.getElementById('ov-text');
+    const startBtn = document.getElementById('start-btn');
+    const m1 = document.getElementById('m1');
+    const m2 = document.getElementById('m2');
+    const hint = document.getElementById('hint');
+
+    let twoPlayer = false, running = false, keys = {};
+    const P_W = 12, P_H = 74, SPEED = 6.2;
+    let p1, p2, ball, s1, s2, rafId;
+
+    function resetBall(dir = 1) {
+      ball = {
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: dir * 5.2,
+        vy: (Math.random() - 0.5) * 4.6,
+        r: 8
+      };
+    }
+
+    function start() {
+      p1 = { x: 20, y: canvas.height / 2 - P_H / 2 };
+      p2 = { x: canvas.width - 32, y: canvas.height / 2 - P_H / 2 };
+      s1 = 0; s2 = 0;
+      resetBall(Math.random() > 0.5 ? 1 : -1);
+      running = true;
+      overlay.classList.add('hidden');
+      if (rafId) cancelAnimationFrame(rafId);
+      loop();
+    }
+
+    function update() {
+      if (keys['w'] || (!twoPlayer && keys['arrowup'])) p1.y -= SPEED;
+      if (keys['s'] || (!twoPlayer && keys['arrowdown'])) p1.y += SPEED;
+      p1.y = Math.max(8, Math.min(canvas.height - P_H - 8, p1.y));
+
+      if (twoPlayer) {
+        if (keys['arrowup']) p2.y -= SPEED;
+        if (keys['arrowdown']) p2.y += SPEED;
+      } else {
+        const target = ball.y - P_H / 2;
+        const diff = target - p2.y;
+        p2.y += Math.max(-4.3, Math.min(4.3, diff * 0.12));
+      }
+      p2.y = Math.max(8, Math.min(canvas.height - P_H - 8, p2.y));
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      if (ball.y - ball.r <= 0 || ball.y + ball.r >= canvas.height) {
+        ball.vy *= -1;
+        ball.y = Math.max(ball.r, Math.min(canvas.height - ball.r, ball.y));
+      }
+
+      // Left paddle
+      if (ball.vx < 0 && ball.x - ball.r <= p1.x + P_W && ball.x >= p1.x &&
+          ball.y >= p1.y && ball.y <= p1.y + P_H) {
+        ball.vx = Math.min(10.5, Math.abs(ball.vx) * 1.06);
+        ball.vy = ((ball.y - (p1.y + P_H / 2)) / (P_H / 2)) * 5.8;
+      }
+      // Right paddle
+      if (ball.vx > 0 && ball.x + ball.r >= p2.x && ball.x <= p2.x + P_W &&
+          ball.y >= p2.y && ball.y <= p2.y + P_H) {
+        ball.vx = -Math.min(10.5, Math.abs(ball.vx) * 1.06);
+        ball.vy = ((ball.y - (p2.y + P_H / 2)) / (P_H / 2)) * 5.8;
+      }
+
+      if (ball.x < -10) { s2++; checkWin(); resetBall(1); }
+      if (ball.x > canvas.width + 10) { s1++; checkWin(); resetBall(-1); }
+    }
+
+    function checkWin() {
+      if (s1 >= 7 || s2 >= 7) {
+        running = false;
+        ovTitle.textContent = s1 >= 7 ? 'Player 1 Wins' : (twoPlayer ? 'Player 2 Wins' : 'Computer Wins');
+        ovText.textContent = `Final score: ${s1} – ${s2}`;
+        startBtn.textContent = 'Play Again';
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    function draw() {
+      ctx.fillStyle = '#0f203a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.setLineDash([8, 10]);
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '700 40px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(s1), canvas.width / 2 - 58, 52);
+      ctx.fillText(String(s2), canvas.width / 2 + 58, 52);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.roundRect(p1.x, p1.y, P_W, P_H, 5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(p2.x, p2.y, P_W, P_H, 5); ctx.fill();
+
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r - 1, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function loop() {
+      if (!running) { draw(); return; }
+      update();
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (['arrowup','arrowdown'].includes(k)) e.preventDefault();
+      keys[k] = true;
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+    m1.addEventListener('click', () => {
+      twoPlayer = false; m1.classList.add('active'); m2.classList.remove('active');
+      hint.textContent = 'Move: W / S or Arrows · First to 7 wins';
+      start();
+    });
+    m2.addEventListener('click', () => {
+      twoPlayer = true; m2.classList.add('active'); m1.classList.remove('active');
+      hint.textContent = 'P1: W / S · P2: Up / Down · First to 7';
+      start();
+    });
+    document.getElementById('restart').addEventListener('click', start);
+    startBtn.addEventListener('click', start);
+
+    p1 = { x: 20, y: canvas.height / 2 - P_H / 2 };
+    p2 = { x: canvas.width - 32, y: canvas.height / 2 - P_H / 2 };
+    s1 = 0; s2 = 0; resetBall(1); draw();
+  </script>
+</body>
+</html>

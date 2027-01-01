@@ -1,0 +1,127 @@
+{
+  "version": "1.0",
+  "title": "DeskArcade Game Catalog",
+  "description": "Each game is stored as an iframe entry referencing a standalone HTML/CSS/JS file or embeddable URL.",
+  "games": [
+    {
+      "id": "snake",
+      "title": "Snake",
+      "category": "Arcade",
+      "description": "Guide the growing snake to collect apples while avoiding the walls and your own tail.",
+      "controls": "Arrow keys or WASD",
+      "players": "1 Player",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_snake_thumb_1798767204458.jpg",
+      "iframeUrl": "./games/snake.html",
+      "iframeHtml": "<iframe src=\"./games/snake.html\" title=\"Snake\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "blocks",
+      "title": "Block Stack",
+      "category": "Puzzle",
+      "description": "Rotate and drop falling geometric pieces to clear full horizontal lines as speed increases.",
+      "controls": "Arrows to move/rotate, Space to drop",
+      "players": "1 Player",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_blocks_thumb_1798767205056.jpg",
+      "iframeUrl": "./games/blocks.html",
+      "iframeHtml": "<iframe src=\"./games/blocks.html\" title=\"Block Stack\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "2048",
+      "title": "2048",
+      "category": "Puzzle",
+      "description": "Slide numbered tiles across the 4×4 board and combine matching pairs to reach 2048.",
+      "controls": "Arrow keys, WASD, or swipe",
+      "players": "1 Player",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_2048_thumb_1798767204739.jpg",
+      "iframeUrl": "./games/2048.html",
+      "iframeHtml": "<iframe src=\"./games/2048.html\" title=\"2048\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "minesweeper",
+      "title": "Minesweeper",
+      "category": "Strategy",
+      "description": "Deduce hidden mine positions using neighbor counts and flag every danger tile to clear the board.",
+      "controls": "Left click reveal, right click flag",
+      "players": "1 Player",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_minesweeper_thumb_1798767204852.jpg",
+      "iframeUrl": "./games/minesweeper.html",
+      "iframeHtml": "<iframe src=\"./games/minesweeper.html\" title=\"Minesweeper\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "pong",
+      "title": "Paddle Pong",
+      "category": "Classic",
+      "description": "Rally the ball across the court in single-player mode or challenge a friend on the same keyboard.",
+      "controls": "W/S and Up/Down arrows",
+      "players": "1–2 Players",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_pong_thumb_1798767204496.jpg",
+      "iframeUrl": "./games/pong.html",
+      "iframeHtml": "<iframe src=\"./games/pong.html\" title=\"Paddle Pong\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "breakout",
+      "title": "Brick Breaker",
+      "category": "Arcade",
+      "description": "Deflect the ball off your paddle to shatter layered brick walls across multiple stages.",
+      "controls": "Mouse, touch, or Left/Right arrows",
+      "players": "1 Player",
+      "featured": true,
+      "thumbnail": "/src/assets/images/game_breakout_thumb_1798767204855.jpg",
+      "iframeUrl": "./games/breakout.html",
+      "iframeHtml": "<iframe src=\"./games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "connect4",
+      "title": "Four in a Row",
+      "category": "Strategy",
+      "description": "Drop discs down columns to align four horizontally, vertically, or diagonally before your opponent.",
+      "controls": "Click a column to drop",
+      "players": "1–2 Players",
+      "featured": false,
+      "thumbnail": "",
+      "iframeUrl": "./games/connect4.html",
+      "iframeHtml": "<iframe src=\"./games/connect4.html\" title=\"Four in a Row\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "memory",
+      "title": "Pattern Match",
+      "category": "Puzzle",
+      "description": "Flip pairs of geometric tiles and clear the grid in the fewest moves and shortest time.",
+      "controls": "Click or tap cards",
+      "players": "1 Player",
+      "featured": false,
+      "thumbnail": "",
+      "iframeUrl": "./games/memory.html",
+      "iframeHtml": "<iframe src=\"./games/memory.html\" title=\"Pattern Match\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "tictactoe",
+      "title": "Tic-Tac-Toe",
+      "category": "Classic",
+      "description": "Classic three-in-a-row duel against the computer or a classmate on one screen.",
+      "controls": "Click any empty square",
+      "players": "1–2 Players",
+      "featured": false,
+      "thumbnail": "",
+      "iframeUrl": "./games/tictactoe.html",
+      "iframeHtml": "<iframe src=\"./games/tictactoe.html\" title=\"Tic-Tac-Toe\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    },
+    {
+      "id": "flappy",
+      "title": "Glide Hopper",
+      "category": "Arcade",
+      "description": "Tap or press Space to keep the glider airborne and thread cleanly through narrow vertical gates.",
+      "controls": "Space, Up arrow, or click/tap",
+      "players": "1 Player",
+      "featured": false,
+      "thumbnail": "",
+      "iframeUrl": "./games/flappy.html",
+      "iframeHtml": "<iframe src=\"./games/flappy.html\" title=\"Glide Hopper\" loading=\"lazy\" sandbox=\"allow-scripts allow-same-origin\" allowfullscreen></iframe>"
+    }
+  ]
+}

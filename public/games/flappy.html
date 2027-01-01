@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glide Hopper</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    .wrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid #334155; }
+    canvas { display: block; width: 400px; max-width: 94vw; height: auto; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.72);
+      text-align: center;
+      padding: 20px;
+    }
+    .overlay.hidden { display: none; }
+    h1 { font-size: 26px; }
+    p { font-size: 14px; color: #e2e8f0; }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="c" width="400" height="480"></canvas>
+    <div class="overlay" id="overlay">
+      <h1 id="ov-title">Glide Hopper</h1>
+      <p id="ov-text">Press Space, Up arrow, or click to fly through the gates.</p>
+      <button id="start-btn">Start Game</button>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const ovTitle = document.getElementById('ov-title');
+    const ovText = document.getElementById('ov-text');
+    const startBtn = document.getElementById('start-btn');
+
+    let bird, pipes, score, best, running = false, frame = 0, rafId;
+    try { best = parseInt(localStorage.getItem('deskarcade_flappy_best') || '0', 10) || 0; } catch { best = 0; }
+
+    function reset() {
+      bird = { x: 96, y: 220, vy: 0, r: 14 };
+      pipes = [];
+      score = 0;
+      frame = 0;
+      running = true;
+      overlay.classList.add('hidden');
+      if (rafId) cancelAnimationFrame(rafId);
+      loop();
+    }
+
+    function flap() {
+      if (!running) return;
+      bird.vy = -7.2;
+    }
+
+    function spawnPipe() {
+      const gap = 132;
+      const top = 60 + Math.random() * (canvas.height - gap - 140);
+      pipes.push({ x: canvas.width, w: 54, top, gap, passed: false });
+    }
+
+    function update() {
+      frame++;
+      bird.vy += 0.36;
+      bird.y += bird.vy;
+
+      if (frame % 95 === 1) spawnPipe();
+
+      for (const p of pipes) {
+        p.x -= 2.5;
+        if (!p.passed && p.x + p.w < bird.x) {
+          p.passed = true;
+          score++;
+          if (score > best) {
+            best = score;
+            try { localStorage.setItem('deskarcade_flappy_best', String(best)); } catch {}
+          }
+        }
+        const hitX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + p.w;
+        const hitY = bird.y - bird.r < p.top || bird.y + bird.r > p.top + p.gap;
+        if (hitX && hitY) return endGame();
+      }
+      pipes = pipes.filter(p => p.x + p.w > -10);
+
+      if (bird.y - bird.r < 0 || bird.y + bird.r > canvas.height - 28) return endGame();
+    }
+
+    function endGame() {
+      running = false;
+      ovTitle.textContent = 'Game Over';
+      ovText.textContent = `Score: ${score} · Best: ${best}`;
+      startBtn.textContent = 'Play Again';
+      overlay.classList.remove('hidden');
+    }
+
+    function draw() {
+      // Sky
+      const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      grad.addColorStop(0, '#0c4a6e');
+      grad.addColorStop(1, '#1e3a8a');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Pipes
+      pipes.forEach(p => {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath(); ctx.roundRect(p.x, 0, p.w, p.top, 4); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(p.x, p.top + p.gap, p.w, canvas.height - (p.top + p.gap), 4); ctx.fill();
+        ctx.fillStyle = '#059669';
+        ctx.fillRect(p.x - 3, p.top - 14, p.w + 6, 14);
+        ctx.fillRect(p.x - 3, p.top + p.gap, p.w + 6, 14);
+      });
+
+      // Ground
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, canvas.height - 28, canvas.width, 28);
+
+      // Bird
+      ctx.save();
+      ctx.translate(bird.x, bird.y);
+      ctx.rotate(Math.max(-0.45, Math.min(0.6, bird.vy * 0.06)));
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, bird.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(10, -2); ctx.lineTo(20, 2); ctx.lineTo(10, 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(5, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Score
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 32px -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(score), canvas.width / 2, 52);
+    }
+
+    function loop() {
+      if (!running) { draw(); return; }
+      update();
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (running) flap(); else reset();
+      }
+    });
+    canvas.addEventListener('pointerdown', () => { if (running) flap(); });
+    startBtn.addEventListener('click', reset);
+
+    bird = { x: 96, y: 220, vy: 0, r: 14 }; pipes = []; score = 0; draw();
+  </script>
+</body>
+</html>

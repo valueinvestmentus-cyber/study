@@ -1,0 +1,6 @@
+{
+  "name": "DeskArcade",
+  "description": "A clean browser games library and search viewer where every game is stored as an iframe entry in a JSON file and runs locally using HTML, CSS, and JavaScript.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
